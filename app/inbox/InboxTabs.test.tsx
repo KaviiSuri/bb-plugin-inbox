@@ -409,6 +409,37 @@ describe("Inbox: Verify and Later", () => {
     expect(signOffs.verify).not.toHaveBeenCalled();
   });
 
+  it("keeps Later items in a collapsed section, where they can still be opened and verified", async () => {
+    setPreferencesMirrorStorageForTest(null);
+    const { slot, signOffs } = renderList(
+      { activeTab: "inbox" },
+      props(),
+      {},
+      signOffRpc({}, {
+        thr_done: { threadId: "thr_done", laterAt: 1_000, client: "test" },
+      }),
+    );
+
+    const section = await screen.findByRole("region", { name: "Later" });
+    const toggle = within(section).getByRole("button", { name: /Later\s*1/ });
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("button", { name: VERIFY_ROW })).toBeNull();
+
+    fireEvent.click(toggle);
+    fireEvent.click(within(section).getByRole("button", { name: VERIFY_ROW }));
+    expect(within(section).queryByRole("button", { name: "Later" })).toBeNull();
+    fireEvent.click(within(section).getByRole("button", { name: "Open" }));
+    expect(slot.inspection.navigateCalls).toEqual([
+      { method: "toThread", threadId: "thr_done" },
+    ]);
+
+    fireEvent.click(within(section).getByRole("button", { name: "Verify" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("region", { name: "Later" })).toBeNull(),
+    );
+    expect(signOffs.verify).toHaveBeenCalledOnce();
+  });
+
   it("clears the row when another client verifies it", async () => {
     setPreferencesMirrorStorageForTest(null);
     const verifications: Rows = {};

@@ -40,10 +40,16 @@ describe("deriveInbox: Later", () => {
       }),
     );
 
-  it("hides an item of any tier, out of the count too", () => {
+  it("moves an item of any tier to the Later band, out of the count", () => {
     const view = all(120);
     expect(view.newForYou).toEqual([]);
     expect(view.seen).toEqual([]);
+    expect(view.later.map((item) => item.threadId)).toEqual([
+      "thr_ask",
+      "thr_err",
+      "thr_v",
+      "thr_fyi",
+    ]);
     expect(view.tabCount).toBe(0);
   });
 
@@ -62,7 +68,9 @@ describe("deriveInbox: Later", () => {
       }),
     );
     expect(view.newForYou).toMatchObject([{ threadId: "thr_v", tier: "verify" }]);
+    expect(view.later).toEqual([]);
     expect(all(99).newForYou).toHaveLength(4);
+    expect(all(99).later).toEqual([]);
   });
 
   it("doesn't verify: a Later item that comes back still needs a Verification", () => {

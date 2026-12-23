@@ -9,7 +9,7 @@ import { broken, stuck, stuckDeadlines } from "./broken.js";
 import { withChildTurnEnd } from "./child-attention.js";
 import { comingBack } from "./coming-back.js";
 import { fyi } from "./fyi.js";
-import { later } from "./later.js";
+import { isLater } from "./later.js";
 import { graceDeadlines, running, settling } from "./running.js";
 import { sinceStart } from "./since-start.js";
 import { asks, classifyDeadlines } from "./turn-end.js";
@@ -87,7 +87,7 @@ const THREAD_RULES: readonly ThreadRule[] = [
 ];
 
 /** Then the passes over the items, in order. */
-const ITEM_RULES: readonly ItemRule[] = [audience, later];
+const ITEM_RULES: readonly ItemRule[] = [audience];
 
 function outcomeOf(
   thread: PluginSidebarThread,
@@ -138,13 +138,19 @@ export function deriveInbox(snapshot: InboxSnapshot): InboxView {
   // something folded into it arrived after that.
   const isNew = (entry: InboxItem) =>
     unread.has(entry.threadId) || entry.news === true;
-  const newForYou = items.filter(isNew);
-  const seen = items.filter((entry) => !isNew(entry));
-  newForYou.sort(compareItems);
-  seen.sort(compareItems);
+  const newForYou: InboxItem[] = [];
+  const seen: InboxItem[] = [];
+  const later: InboxItem[] = [];
+  for (const entry of items) {
+    if (isLater(entry, snapshot.laters[entry.threadId])) later.push(entry);
+    else if (isNew(entry)) newForYou.push(entry);
+    else seen.push(entry);
+  }
+  for (const band of [newForYou, seen, later]) band.sort(compareItems);
   return {
     newForYou,
     seen,
+    later,
     running: runningThreads,
     tabCount: newForYou.length,
   };

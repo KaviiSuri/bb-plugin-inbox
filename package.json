@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-agent-inbox",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Puts every agent thread that needs you in one tab: questions to answer, failed runs, and finished work to verify.",

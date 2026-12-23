@@ -14,8 +14,12 @@ function item(threadId: string, word: InboxItem["word"] = "answer"): InboxItem {
   };
 }
 
-function view(newForYou: InboxItem[], seen: InboxItem[] = []): InboxView {
-  return { newForYou, seen, running: [], tabCount: newForYou.length };
+function view(
+  newForYou: InboxItem[],
+  seen: InboxItem[] = [],
+  later: InboxItem[] = [],
+): InboxView {
+  return { newForYou, seen, later, running: [], tabCount: newForYou.length };
 }
 
 const ids = (items: InboxItem[]) => items.map((i) => i.threadId);
@@ -42,5 +46,19 @@ describe("holdStill: the list holds still while the human touches it", () => {
     const held = layoutOf(view([item("a"), item("b")]));
     const next = holdStill(held, view([item("new"), item("b")]));
     expect(ids(next.newForYou)).toEqual(["b", "new"]);
+  });
+
+  it("moves a row into Later at once, after the rows already there", () => {
+    const held = layoutOf(view([item("a"), item("b")], [], [item("c")]));
+    const next = holdStill(held, view([item("b")], [], [item("a"), item("c")]));
+    expect(ids(next.newForYou)).toEqual(["b"]);
+    expect(ids(next.later)).toEqual(["c", "a"]);
+  });
+
+  it("brings a row out of Later at once when it has something new", () => {
+    const held = layoutOf(view([item("a")], [], [item("b")]));
+    const next = holdStill(held, view([item("b"), item("a")]));
+    expect(ids(next.newForYou)).toEqual(["a", "b"]);
+    expect(next.later).toEqual([]);
   });
 });
