@@ -6,12 +6,14 @@ import type { InboxItem, InboxView } from "./model/index.js";
 export interface HeldLayout {
   newForYou: readonly string[];
   seen: readonly string[];
+  later: readonly string[];
 }
 
 export function layoutOf(view: InboxView): HeldLayout {
   return {
     newForYou: view.newForYou.map((item) => item.threadId),
     seen: view.seen.map((item) => item.threadId),
+    later: view.later.map((item) => item.threadId),
   };
 }
 
@@ -24,9 +26,17 @@ export function holdStill(held: HeldLayout, view: InboxView): InboxView {
     ...heldOrder.flatMap((id) => live.get(id) ?? []),
     ...liveItems.filter((item) => !heldIds.has(item.threadId)),
   ];
+  // Moving in or out of Later is a sign-off or new work, not a reshuffle, so
+  // it shows at once; only the order within Later holds.
+  const later = new Map(view.later.map((item) => [item.threadId, item]));
+  const heldLater = new Set(held.later);
   return {
     ...view,
     newForYou: band(held.newForYou, view.newForYou),
     seen: band(held.seen, view.seen),
+    later: [
+      ...held.later.flatMap((id) => later.get(id) ?? []),
+      ...view.later.filter((item) => !heldLater.has(item.threadId)),
+    ],
   };
 }

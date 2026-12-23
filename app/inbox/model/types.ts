@@ -107,6 +107,8 @@ export interface RunningThread {
 export interface InboxView {
   newForYou: InboxItem[];
   seen: InboxItem[];
+  /** Put in Later with nothing new since; never counted on the tab. */
+  later: InboxItem[];
   running: RunningThread[];
   /** The number on the Inbox tab: New for you only. */
   tabCount: number;

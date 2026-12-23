@@ -15,7 +15,7 @@ Items sit under **New for you** until you open them, then move to **Seen**. Thre
 ## Clearing items
 
 - Tap a **verify** item to see its diffstat and pull request checks. **Verify** records your sign-off on the bb server, which clears the item on every device you use bb on.
-- **Later** hides an item without verifying it. It comes back when the thread has something new.
+- **Later** moves an item into a collapsed Later section at the bottom without verifying it. It returns to the list when the thread has something new.
 - Opening an **fyi** item clears it.
 - When a child thread asks you something, it gets its own item that names its parent. A child that only reports folds into its parent's item.
 

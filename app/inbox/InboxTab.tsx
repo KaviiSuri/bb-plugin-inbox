@@ -1,5 +1,6 @@
 // The Inbox tab in "Paper dots" (ADR 0001): one-line rows (dot, title, one
-// word) under New for you, then a faded Seen band. Tapping a row opens its
+// word) under New for you, then a faded Seen band, then a collapsed Later
+// section. Tapping a row opens its
 // reason line, its evidence (Verify items only; scoped to what's new when a
 // verified thread is coming back, with what was already verified a tap away)
 // and visible buttons: Verify on Verify items only, Answer or Open, and Later.
@@ -51,17 +52,19 @@ export function InboxTab({
     navigate.toThread(threadId);
     onNavigate();
   };
+  const [laterExpanded, setLaterExpanded] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const { view, handlers } = useHeldView(state);
   const actions = useSignOffActions(state.refreshSignOffs);
 
   if (!state.ready) return null;
   const empty = view.newForYou.length === 0 && view.seen.length === 0;
-  const row = (item: InboxItem, faded: boolean) => (
+  const row = (item: InboxItem, faded: boolean, inLater = false) => (
     <ItemRow
       key={item.threadId}
       item={item}
       faded={faded}
+      inLater={inLater}
       active={item.threadId === activeThreadId}
       open={openId === item.threadId}
       onToggle={() =>
@@ -108,6 +111,32 @@ export function InboxTab({
           <p className="px-2 py-6 text-center text-xs text-subtle-foreground">
             Nothing needs you.
           </p>
+        ) : null}
+        {view.later.length > 0 ? (
+          <section aria-label="Later" className="mt-2">
+            <button
+              type="button"
+              aria-expanded={laterExpanded}
+              onClick={() => setLaterExpanded((expanded) => !expanded)}
+              className={cn(
+                "flex w-full items-center gap-1.5 rounded-md px-2 text-left text-[11px] text-subtle-foreground hover:text-muted-foreground max-md:text-xs",
+                BUTTON_HEIGHT_CLASS,
+              )}
+            >
+              <span>Later</span>
+              <span className="tabular-nums">{view.later.length}</span>
+              <Icon
+                name="ChevronRight"
+                className={cn(
+                  "size-3 transition-transform",
+                  laterExpanded && "rotate-90",
+                )}
+              />
+            </button>
+            {laterExpanded
+              ? view.later.map((item) => row(item, true, true))
+              : null}
+          </section>
         ) : null}
       </div>
       <RunningFooter
@@ -194,6 +223,7 @@ const SECONDARY_BUTTON_CLASS =
 function ItemRow({
   item,
   faded,
+  inLater,
   active,
   open,
   onToggle,
@@ -203,6 +233,8 @@ function ItemRow({
 }: {
   item: InboxItem;
   faded: boolean;
+  /** Already in Later, so the row doesn't offer it again. */
+  inLater: boolean;
   active: boolean;
   open: boolean;
   onToggle: () => void;
@@ -311,12 +343,14 @@ function ItemRow({
                 ? "Answer"
                 : "Open"}
             </RowButton>
-            <RowButton
-              className={SECONDARY_BUTTON_CLASS}
-              onClick={() => signOff("later")}
-            >
-              Later
-            </RowButton>
+            {inLater ? null : (
+              <RowButton
+                className={SECONDARY_BUTTON_CLASS}
+                onClick={() => signOff("later")}
+              >
+                Later
+              </RowButton>
+            )}
           </span>
           {failure ? (
             <span role="alert" className="text-xs text-destructive">

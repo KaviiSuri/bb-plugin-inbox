@@ -44,7 +44,7 @@ A verified thread that did more work re-enters the inbox when that work finishes
 Who a child thread answers to, inferred from what the child does, never declared at spawn (rules in ADR 0008). A `human` child gets its own item; a `parent` child folds into its parent's FYI item.
 
 **Later**:
-Puts an item out of sight without verifying it, until its thread has something new (finishes, asks or fails). It is not a clear.
+Moves an item into the collapsed Later section without verifying it, uncounted, until its thread has something new (finishes, asks or fails). It is not a clear.
 _Avoid_: snooze, dismiss
 
 **New for you / Seen**:
