@@ -12,7 +12,7 @@ import type { RuntimeTracking } from "./running.js";
 import type { EnvironmentEvidence } from "./verify.js";
 
 export type Tier = "blocked" | "broken" | "verify" | "fyi";
-export type Word = "answer" | "approve" | "failed" | "verify" | "fyi";
+export type Word = "answer" | "approve" | "failed" | "verify" | "fyi" | "unread";
 
 /** Tier order in the list: lower first. */
 export const TIER_ORDER: Readonly<Record<Tier, number>> = {
