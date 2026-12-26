@@ -1,9 +1,10 @@
-// The Threads | Inbox switch at the top of the plugin's scroll area. The
+// The Threads | Inbox | Archive switch at the top of the plugin's scroll area. The
 // Threads tab is upstream's list, untouched; the Inbox tab is ours.
 import type { ReactNode } from "react";
 import { useAtom } from "jotai";
 import { cn } from "@/lib/utils";
 import { activeTabAtom } from "./atoms.js";
+import { ArchiveTab } from "./ArchiveTab.js";
 import { InboxTab } from "./InboxTab.js";
 import type { InboxView } from "./model/index.js";
 import { useInboxView } from "./useInboxView.js";
@@ -49,6 +50,8 @@ export function InboxTabs({
           activeThreadId={activeThreadId}
           onNavigate={onNavigate}
         />
+      ) : tab === "archive" ? (
+        <ArchiveTab activeThreadId={activeThreadId} onNavigate={onNavigate} />
       ) : (
         threadsTab
       )}
@@ -85,6 +88,9 @@ function TabBar({
               {view.tabCount}
             </span>
           ) : null}
+        </TabButton>
+        <TabButton active={tab === "archive"} onClick={() => onSelect("archive")}>
+          Archive
         </TabButton>
       </div>
     </div>

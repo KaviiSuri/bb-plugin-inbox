@@ -1,6 +1,6 @@
 ## What you get
 
-The sidebar gets two tabs. **Inbox** lists only the threads that need you. **Threads** keeps bb's full list: pinned threads, custom sections, projects, machines, worktrees and nested child threads.
+The sidebar gets three tabs. **Inbox** lists only the threads that need you. **Threads** keeps bb's full list: pinned threads, custom sections, projects, machines, worktrees and nested child threads. **Archive** lists archived threads, newest first, with search and a Restore button.
 
 Each Inbox item carries one word for what it needs:
 
