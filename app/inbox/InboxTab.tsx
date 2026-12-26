@@ -81,7 +81,10 @@ export function InboxTab({
         openThread(id);
       }}
       actions={actions}
-      onSignedOff={() => setOpenId(null)}
+      onSignOff={() =>
+        setOpenId((current) => (current === item.threadId ? null : current))
+      }
+      onSignOffFailed={() => setOpenId((current) => current ?? item.threadId)}
     />
   );
 
@@ -229,7 +232,8 @@ function ItemRow({
   onToggle,
   onOpenThread,
   actions,
-  onSignedOff,
+  onSignOff,
+  onSignOffFailed,
 }: {
   item: InboxItem;
   faded: boolean;
@@ -240,7 +244,9 @@ function ItemRow({
   onToggle: () => void;
   onOpenThread: (threadId: string) => void;
   actions: SignOffActions;
-  onSignedOff: () => void;
+  /** Close this row as the sign-off starts: its answer can come much later. */
+  onSignOff: () => void;
+  onSignOffFailed: () => void;
 }) {
   const [failure, setFailure] = useState<string | null>(null);
   const signOff = (kind: "verify" | "later") => {
@@ -250,13 +256,15 @@ function ItemRow({
     // thread's (a child's dated by its turn end) and only grows with folded
     // news, so the thread's own attention never exceeds it. Using the live
     // thread's instead could cover work the row never showed.
-    actions[kind](item.threadId, item.attentionAt).then(onSignedOff, () =>
+    onSignOff();
+    actions[kind](item.threadId, item.attentionAt).catch(() => {
       setFailure(
         kind === "verify"
           ? "Couldn't save the verification. Try again."
           : "Couldn't put it in Later. Try again.",
-      ),
-    );
+      );
+      onSignOffFailed();
+    });
   };
   return (
     <div

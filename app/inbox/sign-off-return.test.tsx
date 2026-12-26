@@ -312,9 +312,35 @@ describe("Inbox: a signed-off thread comes back on the client that signed it off
     await finishAgain(inbox.slot);
 
     // Scoping needs the server's diff base, which the prediction lacks.
-    fireEvent.click(await screen.findByRole("button", { name: ROW }, { timeout: 3_000 }));
-    expect(await screen.findByText("1 file · +5 −2")).toBeTruthy();
+    // Until it arrives the row can show, go and come back, so a row found once
+    // may be gone by the click: open whichever row is there now.
+    await waitFor(
+      () => {
+        const row = screen.getByRole("button", { name: ROW });
+        if (row.getAttribute("aria-expanded") !== "true") fireEvent.click(row);
+        expect(screen.getByText("1 file · +5 −2")).toBeTruthy();
+      },
+      { timeout: 3_000 },
+    );
     expect(screen.getByRole("button", { name: /Already verified · 1 file/ })).toBeTruthy();
+  });
+
+  it("leaves a row opened after Verify open when the server's answer arrives", async () => {
+    const other = { ...FINISHED, id: "thr_other", title: "Other thread", displayTitle: "Other thread" };
+    threads = [FINISHED, other];
+    verdicts = { [THREAD_ID]: report(15), thr_other: report(15) };
+    const { backend } = renderInbox();
+    fireEvent.click(await screen.findByRole("button", { name: ROW }));
+    fireEvent.click(await screen.findByRole("button", { name: "Verify" }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: ROW })).toBeNull());
+
+    const otherRow = () => screen.getByRole("button", { name: /^Other thread:/ });
+    fireEvent.click(otherRow());
+    expect(otherRow().getAttribute("aria-expanded")).toBe("true");
+    backend.acknowledge();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
+
+    expect(otherRow().getAttribute("aria-expanded")).toBe("true");
   });
 
   it("comes back after Later when its new work finishes, without a reload", async () => {
