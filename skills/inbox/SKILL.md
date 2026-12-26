@@ -12,7 +12,7 @@ The Inbox plugin, a fork of bb's Thread list, owns its sidebar layout state. Rea
 built-in `threads` group), `rowActions`,
 `collapsedSections`, `collapsedProjects`, `collapsedThreads`,
 `collapsedEnvironments`, `collapsedThreadSections`, `collapsedMachines`,
-and `activeTab`.
+and `activeTab` (`threads`, `inbox` or `archive`).
 
 ```sh
 bb agent-inbox prefs list [--json]
