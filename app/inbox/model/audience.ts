@@ -10,6 +10,7 @@
 import type { PluginSidebarThread } from "@get-bb/plugin-sdk/app";
 import { askedAt, askLoading } from "./asked-attention.js";
 import { broken, stuck } from "./broken.js";
+import { isMarkedUnread } from "./marked-unread.js";
 import { isRunning, settling } from "./running.js";
 import { needsTurnEnd, turnEndOf, usedGrilling } from "./turn-end.js";
 import {
@@ -33,6 +34,7 @@ export function humanAudienceReason(
   thread: PluginSidebarThread,
   snapshot: InboxSnapshot,
 ): string | null {
+  if (isMarkedUnread(thread)) return "Its own item: you marked it unread";
   if (!thread.hasPendingInteraction) return classifiedReason(thread, snapshot);
   const interaction = snapshot.interactions[thread.id];
   switch (interaction?.kind) {

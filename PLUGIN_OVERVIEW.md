@@ -9,6 +9,7 @@ Each Inbox item carries one word for what it needs:
 - **failed**: the turn ended in an error.
 - **verify**: the agent finished with a diff or a pull request to check.
 - **fyi**: the agent finished with a report and nothing to check.
+- **unread**: you marked the thread unread, so it waits here until you open it.
 
 Items sit under **New for you** until you open them, then move to **Seen**. Threads that are still working collapse into one running count at the bottom, so they stay out of the list until they need you.
 

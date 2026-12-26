@@ -27,6 +27,9 @@ The tier for finished work with evidence to check: a diff, a PR, tests. Includes
 **FYI**:
 The tier for a report with nothing to verify, including a parent's summary of its `parent`-audience children. Opening it clears it.
 
+**Marked unread**:
+A thread the human marked unread by hand. It is an Item until it is opened, also when it is older than the Inbox start, verified, or a child.
+
 **Inbox start**:
 When the plugin first ran. Verify and FYI items only cover work whose latest attention is after it, and a plain-text question is Blocked on you only if its turn ended after it. Pending question forms, plans and permissions show however old (ADR 0010).
 

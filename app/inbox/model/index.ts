@@ -11,6 +11,7 @@ import { comingBack } from "./coming-back.js";
 import { fyi } from "./fyi.js";
 import { isLater } from "./later.js";
 import { graceDeadlines, running, settling } from "./running.js";
+import { markedUnread } from "./marked-unread.js";
 import { sinceStart } from "./since-start.js";
 import { asks, classifyDeadlines } from "./turn-end.js";
 import { verify } from "./verify.js";
@@ -115,7 +116,7 @@ export function deriveInbox(snapshot: InboxSnapshot): InboxView {
     if (listed.isHidden || listed.isArchived) continue;
     const thread = withAskedAt(withChildTurnEnd(listed, snapshot), snapshot);
     if (thread.isUnread) unread.add(thread.id);
-    const outcome = outcomeOf(thread, snapshot);
+    const outcome = markedUnread(thread, outcomeOf(thread, snapshot));
     if (outcome.kind === "running") {
       runningThreads.push({
         threadId: thread.id,
